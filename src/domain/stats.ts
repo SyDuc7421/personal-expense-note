@@ -1,3 +1,4 @@
+import { format, getDaysInMonth, parseISO, subMonths } from 'date-fns'
 import { myShare } from './balance'
 import type { CategoryId, TransactionWithDebts } from './types'
 
@@ -25,4 +26,53 @@ export function percentChange(current: number, previous: number): number | null 
 
 export function totalOwedToMe(balances: number[]): number {
   return balances.reduce((acc, b) => acc + Math.max(b, 0), 0)
+}
+
+export interface ComparisonRange {
+  previousMonth: string
+  currentEndDay: number
+  previousEndDay: number
+}
+
+/**
+ * Days to compare: the current month up to today against the same days of the month before;
+ * a finished month against the whole month before. month = YYYY-MM, today = YYYY-MM-DD.
+ */
+export function comparisonRange(month: string, today: string): ComparisonRange {
+  const first = parseISO(`${month}-01`)
+  const previous = subMonths(first, 1)
+  const isCurrent = today.startsWith(month)
+  const currentEndDay = isCurrent ? Number(today.slice(8)) : getDaysInMonth(first)
+  return {
+    previousMonth: format(previous, 'yyyy-MM'),
+    currentEndDay,
+    previousEndDay: isCurrent ? Math.min(currentEndDay, getDaysInMonth(previous)) : getDaysInMonth(previous),
+  }
+}
+
+const throughDay = (txs: TransactionWithDebts[], day: number) => txs.filter((t) => Number(t.date.slice(8)) <= day)
+
+export function spendThroughDay(txs: TransactionWithDebts[], day: number): number {
+  return monthSpend(throughDay(txs, day))
+}
+
+/** Element i is the spending of days 1..i+1. */
+export function cumulativeByDay(txs: TransactionWithDebts[], endDay: number): number[] {
+  return Array.from({ length: endDay }, (_, i) => spendThroughDay(txs, i + 1))
+}
+
+/** `total` is the whole month; `delta` compares the two ranges. */
+export function categoryComparison(
+  current: TransactionWithDebts[],
+  previous: TransactionWithDebts[],
+  range: ComparisonRange,
+): { category: CategoryId; total: number; delta: number }[] {
+  const byCategory = (txs: TransactionWithDebts[]) => new Map(spendByCategory(txs).map((s) => [s.category, s.total]))
+  const totals = byCategory(current)
+  const soFar = byCategory(throughDay(current, range.currentEndDay))
+  const before = byCategory(throughDay(previous, range.previousEndDay))
+  return [...new Set([...totals.keys(), ...before.keys()])]
+    .map((category) => ({ category, total: totals.get(category) ?? 0, previous: before.get(category) ?? 0 }))
+    .sort((a, b) => b.total - a.total || b.previous - a.previous)
+    .map(({ category, total, previous }) => ({ category, total, delta: (soFar.get(category) ?? 0) - previous }))
 }
