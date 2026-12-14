@@ -201,7 +201,7 @@ Bottom tab bar gồm 4 tab: **Tổng quan · Giao dịch · Nợ · Cài đặt*
 
 ### 7.1 Tổng quan (home)
 - Quick input ở trên cùng, autofocus. Preview hiện ngay bên dưới, có nút Lưu. Enter cũng lưu.
-- Card **"Chi tháng này"**: tổng `myShare`, so sánh % với tháng trước.
+- Card **"Chi tháng này"**: tổng `myShare`, so sánh % với cùng kỳ tháng trước.
 - Card **"Đang có X ngoài kia"**: Σ balance dương của tất cả bạn bè. Bấm vào thì chuyển sang tab Nợ.
 - Donut chart chi tiêu theo category trong tháng (theo `myShare`).
 - 5 giao dịch gần nhất.
