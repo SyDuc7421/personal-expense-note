@@ -64,10 +64,22 @@ test('a month without spending can be selected', async () => {
   expect(result.current.state.categories).toEqual([])
 })
 
-test('unknown month falls back to this month', async () => {
+test.each(['2020-01', '2026-06', '2027-01', 'abc'])('month %s outside the bars falls back to this month', async (month) => {
   const result = await open(await seed())
-  act(() => result.current.actions.selectMonth('2020-01'))
-  expect(result.current.state.bars.at(-1)?.selected).toBe(true)
+  act(() => result.current.actions.selectMonth('2026-11'))
+  await waitFor(() => expect(result.current.state.current).toBe(8500000))
+  act(() => result.current.actions.selectMonth(month))
+  await waitFor(() => expect(result.current.state.current).toBe(4200000))
+  expect(result.current.state.bars.filter((b) => b.selected).map((b) => b.month)).toEqual(['2026-12'])
+})
+
+test('a difference that rounds to 0% reads as under 1%', async () => {
+  const { repos } = createTestRepositories()
+  const add = (date: string, amount: number) =>
+    repos.transactions.create({ type: 'expense', amount, category: 'khac', note: '', date, splits: [] })
+  await add('2026-12-02', 1001000)
+  await add('2026-11-02', 1000000)
+  expect((await open(repos)).current.state.percentLabel).toBe('<1%')
 })
 
 test('nothing spent yet this month is 100% less', async () => {

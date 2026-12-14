@@ -83,7 +83,7 @@ export const en = {
     noComparison: 'Nothing to compare yet',
     cumulative: 'Cumulative spending',
     categories: 'By category',
-    empty: 'No spending this month.',
+    empty: 'No spending in this month.',
   },
   preview: {
     expense: 'Expense',

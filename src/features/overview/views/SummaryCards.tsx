@@ -6,7 +6,7 @@ import type { OverviewViewModel } from '../viewmodels/useOverviewViewModel'
 export function SummaryCards({ vm }: { vm: OverviewViewModel }) {
   const { t } = useTranslation()
   const { state, actions } = vm
-  const change = state.changePercent
+  const change = state.changeLabel
   return (
     <div className="grid grid-cols-2 gap-2 px-4">
       <button
@@ -22,7 +22,7 @@ export function SummaryCards({ vm }: { vm: OverviewViewModel }) {
         <span className="text-xs text-muted-foreground tabular-nums">
           {change === null
             ? t('overview.noComparison')
-            : t('overview.vsLastMonth', { value: `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%` })}
+            : t('overview.vsLastMonth', { value: change })}
         </span>
       </button>
       <button

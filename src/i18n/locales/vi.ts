@@ -85,7 +85,7 @@ export const vi: Resources = {
     noComparison: 'Chưa có dữ liệu để so sánh',
     cumulative: 'Chi cộng dồn',
     categories: 'Theo danh mục',
-    empty: 'Tháng này không có khoản chi.',
+    empty: 'Không có khoản chi trong tháng.',
   },
   preview: {
     expense: 'Chi',

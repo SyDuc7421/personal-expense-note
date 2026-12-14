@@ -4,6 +4,7 @@ import {
   cumulativeByDay,
   monthSpend,
   percentChange,
+  percentLabel,
   spendByCategory,
   spendThroughDay,
   totalOwedToMe,
@@ -67,4 +68,15 @@ test('categoryComparison: month total, same-period delta, previous-only kept, ze
     { category: 'anuong', total: 230, delta: 50 },
     { category: 'dichuyen', total: 0, delta: -40 },
   ])
+})
+
+test.each([
+  [120, 100, '+20%'],
+  [50, 100, '−50%'],
+  [100, 100, '0%'],
+  [1001, 1000, '<1%'],
+  [999, 1000, '<1%'],
+  [5, 0, null],
+])('percentLabel(%i, %i)', (current, previous, expected) => {
+  expect(percentLabel(current, previous)).toBe(expected)
 })

@@ -11,6 +11,7 @@ import {
   cumulativeByDay,
   monthSpend,
   percentChange,
+  percentLabel,
   spendThroughDay,
 } from '@/domain/stats'
 import type { CategoryId } from '@/domain/types'
@@ -67,6 +68,7 @@ export interface StatsViewModel {
     difference: number
     differenceLabel: string
     changePercent: number | null
+    percentLabel: string | null
     points: StatsPoint[]
     showPreviousLine: boolean
     categories: StatsCategory[]
@@ -158,6 +160,7 @@ export function useStatsViewModel(opts: { today?: Date } = {}): StatsViewModel {
       difference: current - previous,
       differenceLabel: signedVND(current - previous),
       changePercent: percentChange(current, previous),
+      percentLabel: percentLabel(current, previous),
       points,
       showPreviousLine: monthSpend(previousTxs) > 0,
       categories: categoryComparison(txs, previousTxs, range).map(({ category, total, delta }) => ({

@@ -28,7 +28,7 @@ function Comparison({ state }: { state: StatsViewModel['state'] }) {
           </div>
           <div className="flex justify-between gap-2 border-t pt-1 font-semibold">
             <span>{t(`stats.${direction}`)}</span>
-            <Amount label={`${state.differenceLabel} (${state.changePercent! > 0 ? '+' : state.changePercent! < 0 ? '−' : ''}${Math.abs(state.changePercent!)}%)`} />
+            <Amount label={`${state.differenceLabel} (${state.percentLabel})`} />
           </div>
         </>
       ) : (

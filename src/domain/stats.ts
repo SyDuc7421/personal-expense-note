@@ -24,6 +24,14 @@ export function percentChange(current: number, previous: number): number | null 
   return Math.round(((current - previous) / previous) * 100)
 }
 
+/** percentChange with its sign; a real difference that rounds to 0 reads "<1%". */
+export function percentLabel(current: number, previous: number): string | null {
+  const change = percentChange(current, previous)
+  if (change === null) return null
+  if (change === 0) return current === previous ? '0%' : '<1%'
+  return `${change > 0 ? '+' : '−'}${Math.abs(change)}%`
+}
+
 export function totalOwedToMe(balances: number[]): number {
   return balances.reduce((acc, b) => acc + Math.max(b, 0), 0)
 }
