@@ -51,6 +51,7 @@ export interface OverviewViewModel {
     openTransaction(id: string): void
     seeAll(): void
     goToDebts(): void
+    openStats(): void
     exportBackup(): Promise<void>
   }
 }
@@ -113,6 +114,7 @@ export function useOverviewViewModel(opts: { today?: Date } = {}): OverviewViewM
       openTransaction: (id) => navigate(`/transactions?edit=${encodeURIComponent(id)}`),
       seeAll: () => navigate('/transactions'),
       goToDebts: () => navigate('/debts'),
+      openStats: () => navigate('/stats'),
       async exportBackup() {
         try {
           await exportBackup()

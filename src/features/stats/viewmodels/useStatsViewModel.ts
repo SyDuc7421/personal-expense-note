@@ -119,7 +119,7 @@ export function useStatsViewModel(opts: { today?: Date } = {}): StatsViewModel {
   const hasPrevious = previous > 0
 
   const monthLabel = (d: Date) => capitalize(format(d, 'LLLL yyyy', { locale }))
-  const rangeLabel = (end: number, d: Date) => `1–${end}/${format(d, 'MM')}`
+  const rangeLabel = (end: number, d: Date) => `${end === 1 ? '1' : `1–${end}`}/${format(d, 'MM')}`
 
   const soFar = cumulativeByDay(txs, range.currentEndDay)
   const previousDays = getDaysInMonth(previousFirst)

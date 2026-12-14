@@ -88,3 +88,10 @@ test('expanded category lists my share of each transaction, skipping zero shares
   act(() => result.current.actions.toggleCategory('anuong'))
   expect(result.current.state.categories[0].items.map((i) => [i.note, i.amountLabel])).toEqual([['lẩu', formatVND(150000)]])
 })
+
+test('on the first day of the month the range is a single date', async () => {
+  const { repos } = createTestRepositories()
+  const { result } = renderViewModel(() => useStatsViewModel({ today: new Date(2027, 0, 1) }), repos)
+  await waitFor(() => expect(result.current.state.isLoading).toBe(false))
+  expect([result.current.state.currentRange, result.current.state.previousRange]).toEqual(['1/01', '1/12'])
+})
