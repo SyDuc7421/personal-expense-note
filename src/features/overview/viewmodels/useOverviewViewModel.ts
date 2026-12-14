@@ -1,13 +1,13 @@
-import { format, subMonths } from 'date-fns'
+import { format } from 'date-fns'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { useRepositories } from '@/data/RepositoryProvider'
 import { shouldShowBackupBanner } from '@/domain/backupReminder'
 import { getCategory } from '@/domain/categories'
-import { monthSpend, percentChange, spendByCategory, totalOwedToMe } from '@/domain/stats'
+import { comparisonRange, monthSpend, percentChange, percentLabel, spendByCategory, spendThroughDay, totalOwedToMe } from '@/domain/stats'
 import type { CategoryId } from '@/domain/types'
-import { formatVND } from '@/lib/format'
+import { formatVND, todayISO } from '@/lib/format'
 import { toTransactionListItem, type TransactionListItem } from '@/features/shared/viewmodels/transactionItems'
 import { errorKey } from '@/features/shared/viewmodels/errors'
 import { useBalances } from '@/features/shared/viewmodels/useBalances'
@@ -42,6 +42,7 @@ export interface OverviewViewModel {
     monthSpendLabel: string
     /** null when last month had no spending. */
     changePercent: number | null
+    changeLabel: string | null
     owedToMe: number
     owedToMeLabel: string
     donut: DonutSlice[]
@@ -51,6 +52,7 @@ export interface OverviewViewModel {
     openTransaction(id: string): void
     seeAll(): void
     goToDebts(): void
+    openStats(): void
     exportBackup(): Promise<void>
   }
 }
@@ -64,7 +66,8 @@ export function useOverviewViewModel(opts: { today?: Date } = {}): OverviewViewM
   const balances = useBalances()
   const today = opts.today ?? new Date()
   const month = format(today, 'yyyy-MM')
-  const previousMonth = format(subMonths(today, 1), 'yyyy-MM')
+  const range = comparisonRange(month, todayISO(today))
+  const { previousMonth } = range
 
   const recent = useRepoQuery(() => transactions.listRecent(RECENT_LIMIT), [transactions])
   const months = useRepoQuery(
@@ -83,6 +86,8 @@ export function useOverviewViewModel(opts: { today?: Date } = {}): OverviewViewM
 
   const items = (recent.data ?? []).map((tx) => toTransactionListItem(tx, friends.names))
   const spend = monthSpend(months.data?.current ?? [])
+  const spendSoFar = spendThroughDay(months.data?.current ?? [], range.currentEndDay)
+  const spendBefore = spendThroughDay(months.data?.previous ?? [], range.previousEndDay)
   const owed = totalOwedToMe([...balances.byFriend.values()].map((l) => l.balance))
 
   return {
@@ -93,7 +98,8 @@ export function useOverviewViewModel(opts: { today?: Date } = {}): OverviewViewM
       recent: items,
       monthSpend: spend,
       monthSpendLabel: formatVND(spend),
-      changePercent: percentChange(spend, monthSpend(months.data?.previous ?? [])),
+      changePercent: percentChange(spendSoFar, spendBefore),
+      changeLabel: percentLabel(spendSoFar, spendBefore),
       owedToMe: owed,
       owedToMeLabel: formatVND(owed),
       donut: spendByCategory(months.data?.current ?? []).map((s) => ({
@@ -109,6 +115,7 @@ export function useOverviewViewModel(opts: { today?: Date } = {}): OverviewViewM
       openTransaction: (id) => navigate(`/transactions?edit=${encodeURIComponent(id)}`),
       seeAll: () => navigate('/transactions'),
       goToDebts: () => navigate('/debts'),
+      openStats: () => navigate('/stats'),
       async exportBackup() {
         try {
           await exportBackup()

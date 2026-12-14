@@ -62,3 +62,17 @@ test('backup banner appears after 10 transactions and hides after export', async
   expect(downloadJson).toHaveBeenCalled()
   await waitFor(() => expect(result.current.state.showBackupBanner).toBe(false))
 })
+
+test('change compares the same days of last month, amount stays the whole month', async () => {
+  const { repos } = createTestRepositories()
+  const add = (date: string, amount: number) =>
+    repos.transactions.create({ type: 'expense', amount, category: 'khac', note: '', date, splits: [] })
+  await add('2026-12-10', 120000)
+  await add('2026-12-20', 30000)
+  await add('2026-11-15', 100000)
+  await add('2026-11-16', 900000)
+  const { result } = renderViewModel(() => useOverviewViewModel({ today: new Date(2026, 11, 15) }), repos)
+  await waitFor(() => expect(result.current.state.isLoading).toBe(false))
+  expect(result.current.state.changePercent).toBe(20)
+  expect(result.current.state.monthSpend).toBe(150000)
+})

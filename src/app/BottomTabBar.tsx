@@ -1,6 +1,6 @@
 import { Home, Landmark, List, Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { NavLink } from 'react-router'
+import { Link, NavLink, useMatch } from 'react-router'
 import { cn } from '@/lib/utils'
 
 const TABS = [
@@ -10,8 +10,13 @@ const TABS = [
   { to: '/settings', key: 'settings', icon: Settings, end: false },
 ] as const
 
+const tabClass = (active: boolean) =>
+  cn('flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs', active ? 'text-primary' : 'text-muted-foreground')
+
 export function BottomTabBar({ hidden }: { hidden: boolean }) {
   const { t } = useTranslation()
+  // Statistics is opened from Overview and has no tab of its own.
+  const onStats = useMatch('/stats') !== null
   return (
     <nav
       aria-label={t('a11y.tabs')}
@@ -21,23 +26,28 @@ export function BottomTabBar({ hidden }: { hidden: boolean }) {
       )}
     >
       <ul className="mx-auto grid max-w-md grid-cols-4">
-        {TABS.map(({ to, key, icon: Icon, end }) => (
-          <li key={key}>
-            <NavLink
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                cn(
-                  'flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs',
-                  isActive ? 'text-primary' : 'text-muted-foreground',
-                )
-              }
-            >
+        {TABS.map(({ to, key, icon: Icon, end }) => {
+          const content = (
+            <>
               <Icon className="size-5" aria-hidden />
               <span>{t(`tabs.${key}`)}</span>
-            </NavLink>
-          </li>
-        ))}
+            </>
+          )
+          return (
+            <li key={key}>
+              {onStats && key === 'overview' ? (
+                // NavLink only marks itself current on its own path.
+                <Link to={to} aria-current="page" className={tabClass(true)}>
+                  {content}
+                </Link>
+              ) : (
+                <NavLink to={to} end={end} className={({ isActive }) => tabClass(isActive)}>
+                  {content}
+                </NavLink>
+              )}
+            </li>
+          )
+        })}
       </ul>
     </nav>
   )
