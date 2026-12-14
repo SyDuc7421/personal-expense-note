@@ -16,12 +16,15 @@ test('overview opens statistics; pick last month and open a category', async ({ 
   await page.clock.setFixedTime(new Date('2026-12-15T12:00:00+07:00'))
   await addExpense(page, '120000', 'cơm trưa', '2026-12-10')
   await addExpense(page, '100000', 'phở', '2026-11-12')
+  await addExpense(page, '10000', 'grab', '2026-11-12')
   await page.goto('/')
   await page.getByRole('button', { name: /Chi tháng này/ }).click()
   await expect(page).toHaveURL(/\/stats$/)
   await expect(page.getByText('Tiêu nhiều hơn')).toBeVisible()
   await expectNoHorizontalScroll(page)
   await expectTouchTargets(page)
+  // Spent only last month: listed at 0, with nothing to open.
+  await expect(page.getByRole('button', { name: /Di chuyển/ })).toBeDisabled()
 
   await page.getByRole('button', { name: /^T11/ }).click()
   await expect(page).toHaveURL(/month=2026-11/)

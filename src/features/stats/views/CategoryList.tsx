@@ -22,9 +22,10 @@ export function CategoryList({ categories, actions }: Props) {
             <li key={c.category}>
               <button
                 type="button"
-                aria-expanded={c.expanded}
+                aria-expanded={c.items.length > 0 ? c.expanded : undefined}
+                disabled={c.items.length === 0}
                 onClick={() => actions.toggleCategory(c.category)}
-                className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-muted"
+                className="flex min-h-14 w-full items-center gap-3 py-2 text-left enabled:active:bg-muted"
               >
                 <span aria-hidden>{c.icon}</span>
                 <span className="min-w-0 flex-1 truncate">{t(`categories.${c.category}`)}</span>
@@ -32,7 +33,13 @@ export function CategoryList({ categories, actions }: Props) {
                   <Amount label={c.totalLabel} className="font-medium" />
                   {c.deltaLabel && <Amount label={c.deltaLabel} tone="muted" className="text-xs" />}
                 </span>
-                {c.expanded ? <ChevronDown className="size-4" aria-hidden /> : <ChevronRight className="size-4" aria-hidden />}
+                {c.items.length === 0 ? (
+                  <span className="size-4" aria-hidden />
+                ) : c.expanded ? (
+                  <ChevronDown className="size-4" aria-hidden />
+                ) : (
+                  <ChevronRight className="size-4" aria-hidden />
+                )}
               </button>
               {c.expanded && c.items.length > 0 && (
                 <ul className="-mx-4 divide-y bg-muted/40">
